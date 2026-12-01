@@ -7480,7 +7480,7 @@ router.get('/integrate_ps/(:new_id)/(:inList)/(:fname)/(:lname)/(:email)/(:phone
           })
         })
     } else {
-      const add_new_query = "insert into student_list (barcode, first_name, last_name, belt_color, belt_size, email, phone, belt_order, level_name) values ($1, $2, $3, 'white', -1, $4, 0, 'Basic') on conflict (barcode) do nothing";
+      const add_new_query = "insert into student_list (barcode, first_name, last_name, belt_color, belt_size, email, phone, belt_order, level_name) values ($1, $2, $3, 'white', -1, $4, $5, 0, 'Basic') on conflict (barcode) do nothing";
       db.any(add_new_query, [req.params.new_id, req.params.fname, req.params.lname, req.params.email, req.params.phone])
         .then(row => {
           let options = {
