@@ -7540,8 +7540,6 @@ request.get({
   })
 }, function(e,r,b){
   console.log('error: ' + JSON.safeStringify(e))
-  console.log('res: ' + JSON.safeStringify(r))
-  console.log('body: ' + JSON.safeStringify(b))
 })
 
 request.post({
