@@ -24,8 +24,15 @@
         -o-background-size: cover;
         background-size: cover;
     }
-    h1, h3 {
+    h1, h2, h3 {
         text-align: center;
+    }
+    h2 {
+        margin-top: 40px;
+    }
+    .empty-note {
+        text-align: center;
+        font-size: 18px;
     }
     .wrapper {
         text-align: center;
@@ -65,17 +72,58 @@
     <h1>Import Students</h1>
     <h3>Import students from PaySimple</h3>
     {% if current_people and new_people %}
-      {% for new_person in new_people %}
-        <button class="button">
-          <div class="column">
-            <p><strong>Name: </strong>{{ new_person.FirstName + ' ' + new_person.LastName }}</p>
-            <p><strong>ID: </strong>{{ new_person.Id }}</p>
-          </div>
-          <div class="column2">
-            <a href="/integrate_ps/{{ new_person.Id }}/false/{{ new_person.FirstName }}/{{ new_person.LastName }}/{{ new_person.Email }}/{{ new_person.Phone }}">Add Student</a>
-          </div>
-        </button>
+
+      {# Collect the IDs already in the database (as strings, so 123 and '123' compare equal) #}
+      {% set current_ids = [] %}
+      {% for current_person in current_people %}
+        {% set _ = current_ids.push(current_person.barcode | string) %}
       {% endfor %}
+
+      {# Split the PaySimple list into not-yet-imported and already-imported #}
+      {% set fresh_people = [] %}
+      {% set existing_people = [] %}
+      {% for new_person in new_people %}
+        {% if (new_person.Id | string) in current_ids %}
+          {% set _ = existing_people.push(new_person) %}
+        {% else %}
+          {% set _ = fresh_people.push(new_person) %}
+        {% endif %}
+      {% endfor %}
+
+      <h2>New Students ({{ fresh_people | length }})</h2>
+      {% if fresh_people | length > 0 %}
+        {% for new_person in fresh_people %}
+          <button class="button">
+            <div class="column">
+              <p><strong>Name: </strong>{{ new_person.FirstName + ' ' + new_person.LastName }}</p>
+              <p><strong>ID: </strong>{{ new_person.Id }}</p>
+            </div>
+            <div class="column2">
+              <a href="/integrate_ps/{{ new_person.Id }}/false/{{ new_person.FirstName }}/{{ new_person.LastName }}/{{ new_person.Email }}/{{ new_person.Phone }}">Add Student</a>
+            </div>
+          </button>
+        {% endfor %}
+      {% else %}
+        <p class="empty-note">No new students to import.</p>
+      {% endif %}
+
+      <h2>Already Imported ({{ existing_people | length }})</h2>
+      {% if existing_people | length > 0 %}
+        {% for new_person in existing_people %}
+          <button class="button">
+            <div class="column">
+              <p><strong>Name: </strong>{{ new_person.FirstName + ' ' + new_person.LastName }}</p>
+              <p><strong>ID: </strong>{{ new_person.Id }}</p>
+            </div>
+            <div class="column2">
+              <a href="/integrate_ps/{{ new_person.Id }}/true/{{ new_person.FirstName }}/{{ new_person.LastName }}/none/none">Update Student's ID</a>
+            </div>
+          </button>
+        {% endfor %}
+      {% else %}
+        <p class="empty-note">No students have been imported yet.</p>
+      {% endif %}
+
     {% else %}
       There was an error getting a list of current or new students.
     {% endif %}
