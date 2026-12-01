@@ -1,0 +1,7 @@
+<html>
+    <body>
+        {{ data }}
+        <hr>
+        {{ data2 }}
+    </body>
+</html>
